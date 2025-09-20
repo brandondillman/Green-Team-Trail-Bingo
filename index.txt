@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Team Tideland Trail Bingo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #4a90e2, #7bb3f0);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d5016, #4a7c59);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .bingo-cell {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 5px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bingo-cell:hover {
+            transform: scale(1.05);
+            border-color: #4a7c59;
+        }
+
+        .bingo-cell.found {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-color: #1e7e34;
+            animation: celebrate 0.6s ease-in-out;
+        }
+
+        .bingo-cell.free {
+            background: linear-gradient(135deg, #ffc107, #ffcd39);
+            color: #333;
+            border-color: #e0a800;
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .cell-text {
+            font-size: 0.7em;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+
+        .cell-icon {
+            font-size: 1.2em;
+            margin-bottom: 2px;
+        }
+
+        .cell-image {
+            width: 100%;
+            height: 60%;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 3px;
+        }
+
+        .progress {
+            padding: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 5px;
+        }
+
+        .winner-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .winner-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 300px;
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0.3); }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        .edit-item {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+
+        .edit-item input {
+            width: 100%;
+            padding: 5px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .edit-item button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .edit-item img {
+            width: 50px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin: 5px 0;
+        }
+
+        .instructions {
+            padding: 15px;
+            background: #e7f3ff;
+            margin: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #4a90e2;
+        }
+
+        .instructions h3 {
+            color: #2d5016;
+            margin-bottom: 8px;
+        }
+
+        .instructions p {
+            font-size: 0.9em;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        @media (max-width: 480px) {
+            .cell-text {
+                font-size: 0.6em;
+            }
+            .cell-icon {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌿 Green Team Nature Bingo 🌿</h1>
+            <p>Tideland Trail • Cedar Point, NC</p>
+        </div>
+
+        <div class="instructions">
+            <h3>📸 How to Play:</h3>
+            <p>Find and photograph each item on the trail, then tap the square to mark it as found. Get 5 in a row to win!</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="generateNewCard()">🔄 New Card</button>
+            <button class="btn" onclick="resetCard()">↺ Reset</button>
+            <button class="btn" onclick="openEditModal()">✏️ Edit Items</button>
+            <button class="btn" onclick="resetToDefaults()" style="background: linear-gradient(135deg, #dc3545, #c82333);">🔄 Restore Defaults</button>
+        </div>
+
+        <div class="bingo-grid" id="bingoGrid">
+            <!-- Grid will be populated by JavaScript -->
+        </div>
+
+        <div class="progress">
+            <div>Progress: <span id="foundCount">0</span>/24 items found</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="winner-modal" id="winnerModal">
+        <div class="winner-content">
+            <h2>🎉 BINGO! 🎉</h2>
+            <p>Congratulations, Green Team!</p>
+            <p>You've completed a row!</p>
+            <button class="btn" onclick="closeWinner()">Continue Playing</button>
+        </div>
+    </div>
+
+    <div class="winner-modal" id="editModal">
+        <div class="winner-content" style="max-width: 400px; max-height: 80vh; overflow-y: auto;">
+            <h2>✏️ Edit Bingo Items</h2>
+            <div id="editList"></div>
+            <button class="btn" onclick="closeEditModal()">Done</button>
+        </div>
+    </div>
+
+    <script>
+        const defaultNatureItems = [
+            {text: "Eastern Red Cedar", image: "https://bplant.org/photos/u/1def3804983713729fa87933d6bb069a-sq-330.jpg"},
+            {text: "Spanish Moss", icon: "🪴", image: "https://bplant.org/photos/u/1def3804983713729fa87933d6bb069a-sq-330.jpg"},
+            {text: "Marsh Grass", icon: "🌾", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=150&fit=crop"},
+            {text: "Oyster Shell", icon: "🦪", image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=200&h=150&fit=crop"},
+            {text: "Great Blue Heron", icon: "🦢", image: "https://images.unsplash.com/photo-1574781330855-d0db2706b3d0?w=200&h=150&fit=crop"},
+            {text: "Osprey Nest", icon: "🪺", image: "https://images.unsplash.com/photo-1560114928-40f1f1eb26a0?w=200&h=150&fit=crop"},
+            {text: "Fiddler Crab", icon: "🦀", image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=200&h=150&fit=crop"},
+            {text: "Salt Marsh", icon: "🌊", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=150&fit=crop"},
+            {text: "Tidal Creek", icon: "🏞️", image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&h=150&fit=crop"},
+            {text: "Cordgrass", icon: "🌱", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&h=150&fit=crop"},
+            {text: "Pine Cone", icon: "🌰", image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=200&h=150&fit=crop"},
+            {text: "Driftwood", icon: "🪵", image: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=200&h=150&fit=crop"},
+            {text: "Seashell", icon: "🐚", image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=200&h=150&fit=crop"},
+            {text: "Wild Flowers", icon: "🌸", image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=200&h=150&fit=crop"},
+            {text: "Bird Tracks", icon: "🦶", image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=200&h=150&fit=crop"},
+            {text: "Brown Pelican", icon: "🦆", image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=200&h=150&fit=crop"},
+            {text: "Tidal Pool", icon: "🫧", image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=200&h=150&fit=crop"},
+            {text: "Red Cedar", icon: "🌿", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&h=150&fit=crop"},
+            {text: "Dragonfly", icon: "🦋", image: "https://images.unsplash.com/photo-1444927714506-8492d94b5ba0?w=200&h=150&fit=crop"},
+            {text: "Wax Myrtle", icon: "🍃", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&h=150&fit=crop"},
+            {text: "Snowy Egret", icon: "🕊️", image: "https://images.unsplash.com/photo-1574781330855-d0db2706b3d0?w=200&h=150&fit=crop"},
+            {text: "Mullet Fish", icon: "🐟", image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=200&h=150&fit=crop"},
+            {text: "Horseshoe Crab", icon: "🦂", image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=200&h=150&fit=crop"},
+            {text: "Sea Oats", icon: "🌾", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=150&fit=crop"},
+            {text: "Turtle Tracks", icon: "🐢", image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=200&h=150&fit=crop"},
+            {text: "Red-winged Blackbird", icon: "🐦", image: "https://images.unsplash.com/photo-1574781330855-d0db2706b3d0?w=200&h=150&fit=crop"},
+            {text: "Glasswort", icon: "🌿", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&h=150&fit=crop"},
+            {text: "Needle Rush", icon: "🌱", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&h=150&fit=crop"},
+            {text: "Blue Crab", icon: "🦀", image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=200&h=150&fit=crop"},
+            {text: "Cedar Waxwing", icon: "🐦", image: "https://images.unsplash.com/photo-1574781330855-d0db2706b3d0?w=200&h=150&fit=crop"},
+            {text: "Salt Panic Grass", icon: "🌾", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=150&fit=crop"},
+            {text: "Crab Holes", icon: "🕳️", image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=200&h=150&fit=crop"},
+            {text: "Tide Line", icon: "〰️", image: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=200&h=150&fit=crop"},
+            {text: "Periwinkle Snail", icon: "🐌", image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=200&h=150&fit=crop"},
+            {text: "Marsh Rabbit", icon: "🐰", image: "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=200&h=150&fit=crop"},
+            {text: "Bottle Brush", icon: "🌿", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=200&h=150&fit=crop"}
+        ];
+
+        let natureItems = [...defaultNatureItems];
+
+        let currentGrid = [];
+        let foundItems = new Set();
+
+        function generateNewCard() {
+            const shuffled = [...natureItems].sort(() => Math.random() - 0.5);
+            currentGrid = shuffled.slice(0, 24);
+            // Insert FREE space in the middle
+            currentGrid.splice(12, 0, {text: "FREE SPACE", icon: "⭐", free: true});
+            foundItems.clear();
+            foundItems.add(12); // Mark free space as found
+            renderGrid();
+            updateProgress();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('bingoGrid');
+            grid.innerHTML = '';
+            
+            currentGrid.forEach((item, index) => {
+                const cell = document.createElement('div');
+                cell.className = `bingo-cell ${item.free ? 'free' : ''} ${foundItems.has(index) ? 'found' : ''}`;
+                cell.onclick = () => toggleCell(index);
+                
+                if (item.free) {
+                    cell.innerHTML = `
+                        <div class="cell-icon">${item.icon}</div>
+                        <div class="cell-text">${item.text}</div>
+                    `;
+                } else {
+                    cell.innerHTML = `
+                        <img src="${item.image}" alt="${item.text}" class="cell-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div class="cell-icon" style="display:none;">${item.icon}</div>
+                        <div class="cell-text">${item.text}</div>
+                    `;
+                }
+                
+                grid.appendChild(cell);
+            });
+        }
+
+        function toggleCell(index) {
+            if (currentGrid[index].free) return;
+            
+            if (foundItems.has(index)) {
+                foundItems.delete(index);
+            } else {
+                foundItems.add(index);
+            }
+            
+            renderGrid();
+            updateProgress();
+            checkWinner();
+        }
+
+        function updateProgress() {
+            const found = foundItems.size - 1; // Subtract 1 for free space
+            document.getElementById('foundCount').textContent = found;
+            document.getElementById('progressFill').style.width = `${(found / 24) * 100}%`;
+        }
+
+        function checkWinner() {
+            const winPatterns = [
+                // Rows
+                [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24],
+                // Columns
+                [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24],
+                // Diagonals
+                [0,6,12,18,24], [4,8,12,16,20]
+            ];
+
+            for (let pattern of winPatterns) {
+                if (pattern.every(index => foundItems.has(index))) {
+                    showWinner();
+                    return;
+                }
+            }
+        }
+
+        function showWinner() {
+            document.getElementById('winnerModal').style.display = 'flex';
+        }
+
+        function closeWinner() {
+            document.getElementById('winnerModal').style.display = 'none';
+        }
+
+        function openEditModal() {
+            populateEditList();
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            saveItems(); // Save changes to local storage
+            document.getElementById('editModal').style.display = 'none';
+            generateNewCard(); // Refresh the card with any changes
+        }
+
+        function populateEditList() {
+            const editList = document.getElementById('editList');
+            editList.innerHTML = '';
+            
+            natureItems.forEach((item, index) => {
+                const editItem = document.createElement('div');
+                editItem.className = 'edit-item';
+                editItem.innerHTML = `
+                    <img src="${item.image}" alt="${item.text}" onerror="this.style.display='none';">
+                    <input type="text" value="${item.text}" onchange="updateItem(${index}, 'text', this.value)">
+                    <input type="text" value="${item.image}" placeholder="Image URL" onchange="updateItem(${index}, 'image', this.value)">
+                    <button onclick="removeItem(${index})">Remove</button>
+                `;
+                editList.appendChild(editItem);
+            });
+            
+            // Add button to add new items
+            const addButton = document.createElement('button');
+            addButton.className = 'btn';
+            addButton.style.margin = '10px 0';
+            addButton.textContent = '+ Add New Item';
+            addButton.onclick = addNewItem;
+            editList.appendChild(addButton);
+
+            // Add test save button for troubleshooting
+            const testButton = document.createElement('button');
+            testButton.className = 'btn';
+            testButton.style.margin = '10px 5px';
+            testButton.style.background = '#007bff';
+            testButton.textContent = '💾 Test Save';
+            testButton.onclick = () => {
+                try {
+                    localStorage.setItem('tideland_bingo_items', JSON.stringify(natureItems));
+                    console.log('Test save successful');
+                    showSaveMessage('Test save successful!');
+                } catch (e) {
+                    console.error('Test save failed:', e);
+                    alert('Save failed: ' + e.message);
+                }
+            };
+            editList.appendChild(testButton);
+        }
+
+        function updateItem(index, property, value) {
+            if (index >= 0 && index < natureItems.length) {
+                natureItems[index][property] = value;
+                console.log(`Updated item ${index}: ${property} = ${value}`);
+                // Save immediately after each change
+                try {
+                    localStorage.setItem('tideland_bingo_items', JSON.stringify(natureItems));
+                    console.log('Items saved to localStorage');
+                } catch (e) {
+                    console.error('Failed to save items:', e);
+                }
+            }
+        }
+
+        function removeItem(index) {
+            if (index >= 0 && index < natureItems.length) {
+                console.log(`Removing item ${index}: ${natureItems[index].text}`);
+                natureItems.splice(index, 1);
+                populateEditList();
+                // Save immediately after removal
+                try {
+                    localStorage.setItem('tideland_bingo_items', JSON.stringify(natureItems));
+                    console.log('Items saved after removal');
+                } catch (e) {
+                    console.error('Failed to save items after removal:', e);
+                }
+            }
+        }
+
+        function addNewItem() {
+            const newItem = {
+                text: "New Item",
+                icon: "❓",
+                image: "https://via.placeholder.com/200x150?text=New+Item"
+            };
+            natureItems.push(newItem);
+            console.log(`Added new item: ${newItem.text}`);
+            populateEditList();
+            // Save immediately after addition
+            try {
+                localStorage.setItem('tideland_bingo_items', JSON.stringify(natureItems));
+                console.log('Items saved after addition');
+            } catch (e) {
+                console.error('Failed to save items after addition:', e);
+            }
+        }
+
+        function resetCard() {
+            foundItems.clear();
+            foundItems.add(12); // Keep free space
+            renderGrid();
+            updateProgress();
+        }
+
+        // Load saved items on startup
+        function loadSavedItems() {
+            const savedItems = localStorage.getItem('tideland_bingo_items');
+            if (savedItems) {
+                try {
+                    const parsedItems = JSON.parse(savedItems);
+                    if (Array.isArray(parsedItems) && parsedItems.length > 0) {
+                        // Validate that items have required properties
+                        const validItems = parsedItems.filter(item => 
+                            item && typeof item === 'object' && 
+                            item.text && item.icon && item.image
+                        );
+                        if (validItems.length > 0) {
+                            natureItems.length = 0; // Clear existing items
+                            natureItems.push(...validItems);
+                        }
+                    }
+                } catch (e) {
+                    console.log('Error loading saved items:', e);
+                }
+            }
+        }
+
+        // Save items to local storage
+        function saveItems() {
+            try {
+                localStorage.setItem('tideland_bingo_items', JSON.stringify(natureItems));
+                showSaveMessage();
+            } catch (e) {
+                console.log('Error saving items:', e);
+                alert('Unable to save items. Your browser might have storage restrictions.');
+            }
+        }
+
+        // Show save confirmation
+        function showSaveMessage(message = 'Items saved successfully!') {
+            const saveMsg = document.createElement('div');
+            saveMsg.innerHTML = `✅ ${message}`;
+            saveMsg.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #28a745;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 5px;
+                z-index: 2000;
+                font-weight: bold;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            `;
+            document.body.appendChild(saveMsg);
+            setTimeout(() => {
+                if (document.body.contains(saveMsg)) {
+                    document.body.removeChild(saveMsg);
+                }
+            }, 3000);
+        }
+
+        // Reset to default items
+        function resetToDefaults() {
+            if (confirm('This will restore the original nature items and delete your custom items. Are you sure?')) {
+                localStorage.removeItem('tideland_bingo_items');
+                natureItems.length = 0;
+                natureItems.push(...defaultNatureItems);
+                console.log('Reset to default items');
+                generateNewCard(); // Regenerate the card with default items
+                showSaveMessage('Restored to default items');
+            }
+        }
+
+        // Initialize the game
+        loadSavedItems();
+        generateNewCard();
+    </script>
+</body>
+</html>
